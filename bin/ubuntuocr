@@ -1,0 +1,8 @@
+#!/bin/sh
+# Launcher do UbuntuOCR.
+# GDK_BACKEND=x11 faz a janela rodar via XWayland, único jeito de ficar
+# "sempre no topo" e flutuante no GNOME/Wayland.
+APPDIR="${UBUNTUOCR_HOME:-/usr/lib/ubuntuocr}"
+export GDK_BACKEND=x11
+export PYTHONPATH="$APPDIR${PYTHONPATH:+:$PYTHONPATH}"
+exec /usr/bin/python3 -m ubuntuocr "$@"

@@ -1,0 +1,17 @@
+Package: ubuntuocr
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: @ARCH@
+Installed-Size: @SIZE@
+Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, python3-cairo, gir1.2-gtk-3.0, gir1.2-gdkpixbuf-2.0, python3-pil, tesseract-ocr, tesseract-ocr-por, tesseract-ocr-eng, xdg-desktop-portal, librsvg2-common, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1
+Recommends: gir1.2-notify-0.7, gnome-shell-extension-appindicator, xdg-desktop-portal-gnome | xdg-desktop-portal-gtk
+Maintainer: UbuntuOCR <noreply@ubuntuocr.local>
+Homepage: https://github.com/tesseract-ocr/tesseract
+Description: Botão flutuante de OCR: selecione texto na tela e copie
+ UbuntuOCR mostra uma pequena pílula translúcida, sempre no topo, com uma
+ bolinha vermelha (Executar) e uma engrenagem (Ajustes). Ao clicar na
+ bolinha, a tela é congelada, você seleciona a área da imagem que contém
+ texto e o texto reconhecido pelo Tesseract vai direto para a área de
+ transferência. Também fica na bandeja do sistema, com menu de acesso
+ rápido e textos recentes. Funciona no GNOME em Wayland e X11.

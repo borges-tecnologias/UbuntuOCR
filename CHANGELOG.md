@@ -1,0 +1,92 @@
+# Changelog
+
+Todas as mudanças relevantes do UbuntuOCR ficam registradas aqui.
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
+
+## [1.2.1] - build.04 - 2026-12-18
+
+### Corrigido
+- **"Falha na captura: O portal recusou a captura de tela"** ao clicar na bolinha vermelha com o app aberto pelo
+  menu de aplicativos, na inicialização automática ou pelo atalho. Nesses casos o portal identifica o app como
+  `ubuntuocr` e exige permissão de captura. Só que o diálogo de permissão do GNOME só pode ser mostrado pelo app em
+  foco, e a pílula nunca recebe foco, então o pedido era negado em silêncio. Pelo terminal funcionava, porque o
+  terminal já tinha permissão.
+
+### Adicionado
+- Na primeira captura, o UbuntuOCR mostra o próprio diálogo **"Permitir que o UbuntuOCR capture a tela?"**, com as
+  opções *Permitir*, *Usar seletor do GNOME* e *Cancelar*. A permissão é gravada no armazenamento de permissões do
+  portal (o mesmo usado pelo GNOME) e não é pedida de novo.
+- **Plano B automático:** se o portal ainda recusar a captura direta, o UbuntuOCR abre o seletor nativo de captura do
+  GNOME, que não depende de permissão prévia.
+- Detecção do ID do app como o portal o enxerga (pelo escopo do systemd).
+
+### Melhorado
+- A janela de Ajustes, se estiver aberta, volta a aparecer depois de uma captura.
+
+## [1.2.0] - build.03 - 2026-12-18
+
+### Adicionado
+- **Ícone na bandeja do sistema** (barra superior do Ubuntu), com menu:
+  capturar texto da tela, ler imagem da área de transferência, abrir imagem, copiar o último texto de novo,
+  submenu **Recentes** (os 5 últimos textos, um clique copia), histórico, mostrar/ocultar o botão flutuante,
+  ajustes, sobre e sair.
+- **Clique do meio no ícone da bandeja** inicia uma captura.
+- O ícone da bandeja mostra o estado: processando (anel), sucesso (bolinha verde) e erro (bolinha laranja).
+- Ícones próprios para a bandeja em 4 estados (`ubuntuocr-tray*.svg`).
+- Ajustes › Aparência: **"Ícone na bandeja do sistema"** e **"Mostrar botão flutuante"**. Dá para usar o app só pela
+  bandeja, sem a pílula na tela.
+- Menu da pílula: "Ocultar botão (usar só a bandeja)".
+
+### Segurança de uso
+- O botão flutuante não pode ser ocultado com a bandeja desligada (o app ficaria inacessível). Ao desligar a
+  bandeja, a pílula volta a aparecer.
+- Abrir o UbuntuOCR de novo pelo menu de aplicativos traz de volta a pílula oculta.
+
+### Pacote
+- Nova dependência: `gir1.2-ayatanaappindicator3-0.1` (ou `gir1.2-appindicator3-0.1`).
+- Recomenda `gnome-shell-extension-appindicator` (já vem ativa no Ubuntu).
+
+## [1.1.0] - build.02 - 2026-12-18
+
+### Adicionado
+- **Histórico** dos últimos textos reconhecidos (padrão: 50), com busca, copiar de novo e remover itens.
+  Abra pelo menu (clique direito) › Histórico ou com `ubuntuocr --history`. O arquivo fica privado (`chmod 600`).
+- **Revisar texto antes de copiar** (opcional): janela para editar o texto, com contagem de palavras e o botão
+  "Copiar em linha única", que remove quebras de linha e hifenização. `Ctrl+Enter` copia e fecha.
+- **Ler imagem da área de transferência**: reconhece uma imagem copiada (print, navegador, etc.) ou um arquivo de
+  imagem copiado no gerenciador de arquivos. Menu ou `ubuntuocr --clipboard`.
+- **Abrir imagem…**: escolha um ou mais arquivos de imagem para reconhecer.
+- **Arrastar e soltar**: solte arquivos de imagem, ou uma imagem vinda do navegador, sobre a pílula.
+- **"Abrir com UbuntuOCR"** no gerenciador de arquivos para PNG, JPG, WebP, BMP, GIF e TIFF (`ubuntuocr foto.png`).
+- **Atalho global de teclado** nos Ajustes: clique em "Definir atalho…" e pressione a combinação. Ele é cadastrado
+  como atalho personalizado do GNOME, avisa se a combinação já é usada pelo sistema e pode ser removido.
+- **Retorno visual** na bolinha: fica verde com ✓ quando o texto é copiado e laranja com ! quando algo falha.
+- **Clique do meio** na bolinha copia o último texto de novo; também disponível no menu.
+- **Dicas (tooltips)** na bolinha, na engrenagem e na pílula.
+- Linhas-guia em cruz na tela de seleção, para mirar com precisão.
+- Novas ações rápidas no ícone do menu de aplicativos: "Ler imagem da área de transferência" e "Histórico".
+- Script `backup.sh`: gera `Backup/UbuntuOCR-build.NN-linux-amd64.tar.gz` antes de cada modificação.
+
+### Melhorado
+- Tela de seleção mais leve: a captura é convertida uma única vez, sem redesenho pesado ao mover o mouse.
+- Menu de clique direito reorganizado em grupos.
+
+## [1.0.0] - build.01 - 2026-12-18
+
+### Adicionado
+- Botão flutuante em forma de pílula translúcida, sempre no topo e visível em todas as áreas de trabalho.
+- Bolinha vermelha (Executar): congela a tela e abre a seleção de área.
+- Engrenagem (Ajustes): abre a janela de preferências.
+- Seleção própria em tela cheia: arraste para escolher a área; `Esc` ou clique direito cancela; mostra o tamanho da seleção.
+- Modo alternativo com o seletor nativo de captura do GNOME.
+- OCR com Tesseract (Português + Inglês por padrão, escolha qualquer idioma instalado).
+- Pré-processamento da imagem: tons de cinza, ampliação de seleções pequenas, inversão automática para texto claro em fundo escuro, autocontraste.
+- Texto reconhecido copiado direto para a área de transferência, com notificação de prévia.
+- Opção de manter as quebras de linha ou juntar tudo em parágrafos.
+- Ajustes de opacidade, tamanho do botão, layout do texto (PSM), notificações e início automático com a sessão.
+- Posição da janela memorizada entre execuções; arraste a pílula para mover.
+- Menu de clique direito: Capturar texto, Ajustes, Sobre e Sair.
+- Linha de comando: `ubuntuocr --capture`, `--settings`, `--quit`, `--version` (instância única).
+- Funciona no GNOME em Wayland (via XWayland + xdg-desktop-portal) e em X11.
+- Ícone vetorial próprio e atalho no menu de aplicativos com ações rápidas.
+- Pacote `UbuntuOCR-build.01-linux-amd64.deb`.

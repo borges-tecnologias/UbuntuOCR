@@ -1,0 +1,34 @@
+[Desktop Entry]
+Type=Application
+Name=UbuntuOCR
+GenericName=Captura de texto (OCR)
+Comment=Selecione uma área da tela e copie o texto para a área de transferência
+Exec=ubuntuocr %F
+Icon=ubuntuocr
+Terminal=false
+Categories=Graphics;Scanning;OCR;
+Keywords=ocr;texto;text;captura;screenshot;tesseract;clipboard;
+StartupNotify=false
+StartupWMClass=Ubuntuocr
+MimeType=image/png;image/jpeg;image/webp;image/bmp;image/gif;image/tiff;
+Actions=capture;clipboard;history;settings;quit;
+
+[Desktop Action capture]
+Name=Capturar texto
+Exec=ubuntuocr --capture
+
+[Desktop Action clipboard]
+Name=Ler imagem da área de transferência
+Exec=ubuntuocr --clipboard
+
+[Desktop Action history]
+Name=Histórico
+Exec=ubuntuocr --history
+
+[Desktop Action settings]
+Name=Ajustes
+Exec=ubuntuocr --settings
+
+[Desktop Action quit]
+Name=Sair
+Exec=ubuntuocr --quit
