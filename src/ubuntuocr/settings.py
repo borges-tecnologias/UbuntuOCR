@@ -111,7 +111,7 @@ class SettingsDialog(Gtk.Dialog):
                               "Mostra o UbuntuOCR na barra superior, com menu de acesso rápido")
         row = self.switch_row(grid, row, label, "Mostrar botão flutuante", "show_floating",
                               "Desligue para usar só o ícone da bandeja (exige a bandeja ligada)")
-        grid.attach(label("Opacidade"), 0, row, 1, 1)
+        grid.attach(label("Opacidade do fundo"), 0, row, 1, 1)
         op = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.3, 1.0, 0.05)
         op.set_value(cfg["opacity"])
         op.set_hexpand(True)

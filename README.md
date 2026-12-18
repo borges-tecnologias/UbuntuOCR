@@ -17,7 +17,7 @@ O UbuntuOCR fica na tela como uma pequena pílula translúcida, sempre por cima 
 
 | Elemento | Ação |
 |---|---|
-| 🔴 **Bolinha vermelha** | Executar: congela a tela para você selecionar a área com texto |
+| 🔴 **Bolinha vermelha** (anel + núcleo) | Executar: congela a tela para você selecionar a área com texto |
 | ⚙️ **Engrenagem** | Abre os Ajustes |
 | Clique do meio na bolinha | Copia o último texto de novo |
 | Arrastar a pílula | Move o botão (a posição fica salva) |
@@ -68,7 +68,7 @@ Depois de clicar na bolinha:
 ### Pelo pacote .deb
 
 ```bash
-sudo apt install ./dist/UbuntuOCR-build.04-linux-amd64.deb
+sudo apt install ./dist/UbuntuOCR-build.05-linux-amd64.deb
 ```
 
 O `apt` instala as dependências (Tesseract com português e inglês, GTK 3, Pillow) automaticamente.
@@ -97,7 +97,7 @@ UBUNTUOCR_HOME="$PWD/src" ./bin/ubuntuocr
 | Guardar histórico | Mantém os últimos 50 textos (`~/.local/share/ubuntuocr/history.json`) |
 | Ícone na bandeja do sistema | Mostra o UbuntuOCR na barra superior, com menu e textos recentes |
 | Mostrar botão flutuante | Desligue para usar só a bandeja (exige a bandeja ligada) |
-| Opacidade | Transparência do botão flutuante (30% a 100%) |
+| Opacidade do fundo | Transparência do fundo da pílula (30% a 100%); a bolinha e a engrenagem ficam sempre nítidas |
 | Tamanho do botão | Diâmetro da bolinha vermelha (28 a 80 px) |
 | Iniciar com o sistema | Abre o UbuntuOCR automaticamente ao entrar na sessão |
 | Atalho global | Grava uma combinação de teclas que inicia a captura de qualquer lugar |
@@ -133,7 +133,7 @@ ubuntuocr --version
 
 ## Detalhes técnicos
 
-- **Interface:** Python 3 + GTK 3, desenhada com Cairo (pílula, bolinha e engrenagem vetoriais).
+- **Interface:** Python 3 + GTK 3. A pílula e a bolinha são desenhadas com Cairo; a engrenagem vem do tema de ícones do sistema.
 - **Sempre no topo no Wayland:** o GNOME no Wayland não deixa apps nativos ficarem por cima das outras janelas,
   então o UbuntuOCR roda via XWayland (`GDK_BACKEND=x11`), onde isso é permitido.
 - **Captura:** `org.freedesktop.portal.Screenshot` (xdg-desktop-portal), que funciona em Wayland e X11.

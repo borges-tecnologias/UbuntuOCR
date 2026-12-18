@@ -13,12 +13,13 @@ PAD = 7
 GAP = 8
 FLASH_MS = 1300
 
-# cores da bolinha: (centro, meio, borda)
+# Bolinha estilo "botão de gravar": anel fino + núcleo com degradê vertical.
+# cada estado: (cor do topo do núcleo, cor da base do núcleo)
 COLORS = {
-    "idle":  ((0.98, 0.36, 0.36), (0.88, 0.10, 0.14), (0.60, 0.03, 0.07)),
-    "hover": ((1.00, 0.45, 0.45), (0.96, 0.14, 0.18), (0.70, 0.04, 0.08)),
-    "ok":    ((0.45, 0.92, 0.55), (0.13, 0.72, 0.33), (0.04, 0.45, 0.18)),
-    "err":   ((1.00, 0.78, 0.40), (0.96, 0.55, 0.10), (0.68, 0.33, 0.02)),
+    "idle":  ((1.00, 0.353, 0.392), (0.882, 0.114, 0.180)),   # #ff5a64 -> #e11d2e
+    "hover": ((1.00, 0.420, 0.455), (0.937, 0.165, 0.227)),   # #ff6b74 -> #ef2a3a
+    "ok":    ((0.290, 0.871, 0.502), (0.086, 0.639, 0.290)),  # #4ade80 -> #16a34a
+    "err":   ((0.984, 0.749, 0.141), (0.918, 0.345, 0.047)),  # #fbbf24 -> #ea580c
 }
 
 
@@ -40,6 +41,8 @@ class FloatingButton(Gtk.Window):
         self._anim = 0
         self._flash_timer = 0
         self._move_timer = 0
+        self.opacity = 0.85
+        self._gear_cache = {}
 
         self.set_title("UbuntuOCR")
         self.set_decorated(False)
@@ -113,6 +116,11 @@ class FloatingButton(Gtk.Window):
         h = PAD * 2 + self.size
         self.area.set_size_request(w, h)
         self.resize(w, h)
+        self.area.queue_draw()
+
+    def set_bg_opacity(self, opacity):
+        """Opacidade do fundo da pílula; a bolinha e a engrenagem ficam sempre nítidas."""
+        self.opacity = max(0.3, min(1.0, float(opacity)))
         self.area.queue_draw()
 
     def gear_size(self):
@@ -278,7 +286,7 @@ class FloatingButton(Gtk.Window):
 
         # "pílula" de vidro escuro
         self.rounded(cr, 0.5, 0.5, w - 1, h - 1, h / 2)
-        cr.set_source_rgba(0.09, 0.10, 0.14, 0.62)
+        cr.set_source_rgba(0.075, 0.082, 0.11, 0.90 * self.opacity)
         cr.fill_preserve()
         if self.drop_hover:
             cr.set_source_rgba(0.35, 0.65, 1.0, 0.9)
@@ -288,98 +296,141 @@ class FloatingButton(Gtk.Window):
             cr.set_line_width(1)
         cr.stroke()
 
+        # botões: só ficam translúcidos com opacidade bem baixa
+        cr.push_group()
         self.draw_run(cr)
         self.draw_gear(cr)
+        cr.pop_group_to_source()
+        cr.paint_with_alpha(min(1.0, self.opacity + 0.3))
 
     def draw_run(self, cr):
         cx, cy = self.run_center()
-        rad = self.size / 2 - 2
-        if self.pressed == "run":
-            rad -= 1.5
-        elif self.hover == "run":
-            rad += 0.5
-
-        cr.arc(cx, cy + 1.5, rad, 0, 2 * math.pi)
-        cr.set_source_rgba(0, 0, 0, 0.35)
-        cr.fill()
-
+        R = self.size / 2
         if self.flash:
-            stops = COLORS[self.flash]
+            state = self.flash
         elif self.hover == "run" and not self.pressed:
-            stops = COLORS["hover"]
+            state = "hover"
         else:
-            stops = COLORS["idle"]
-        grad = cairo.RadialGradient(cx - rad * 0.35, cy - rad * 0.4, rad * 0.1, cx, cy, rad)
-        for offset, color in zip((0, 0.55, 1), stops):
-            grad.add_color_stop_rgb(offset, *color)
-        cr.arc(cx, cy, rad, 0, 2 * math.pi)
+            state = "idle"
+        top, bot = COLORS[state]
+        hovering = self.hover == "run" and not self.pressed and not self.busy
+
+        # halo suave ao passar o mouse (ou ao mostrar o resultado)
+        if hovering or self.flash:
+            for i in range(9, 0, -1):
+                cr.arc(cx, cy, R * 0.72 + i * 0.9, 0, 2 * math.pi)
+                cr.set_source_rgba(*bot, 0.20 * (1 - i / 10) ** 2)
+                cr.fill()
+
+        # anel externo fino
+        cr.arc(cx, cy, R - 1.2, 0, 2 * math.pi)
+        cr.set_source_rgba(*top, 0.92 if (hovering or self.flash) else 0.58)
+        cr.set_line_width(1.6)
+        cr.stroke()
+
+        # núcleo: cresce no hover, encolhe ao pressionar
+        r = R * 0.68
+        if self.pressed == "run":
+            r = R * 0.60
+        elif hovering:
+            r = R * 0.72
+        grad = cairo.LinearGradient(0, cy - r, 0, cy + r)
+        grad.add_color_stop_rgb(0, *top)
+        grad.add_color_stop_rgb(1, *bot)
+        cr.arc(cx, cy, r, 0, 2 * math.pi)
         cr.set_source(grad)
         cr.fill()
-
-        gloss = cairo.LinearGradient(0, cy - rad, 0, cy)
-        gloss.add_color_stop_rgba(0, 1, 1, 1, 0.45)
-        gloss.add_color_stop_rgba(1, 1, 1, 1, 0.0)
-        cr.save()
-        cr.translate(cx, cy - rad * 0.42)
-        cr.scale(rad * 0.68, rad * 0.45)
-        cr.arc(0, 0, 1, 0, 2 * math.pi)
-        cr.restore()
-        cr.set_source(gloss)
-        cr.fill()
-
-        cr.arc(cx, cy, rad, 0, 2 * math.pi)
-        cr.set_source_rgba(1, 1, 1, 0.25)
+        # filete de luz no topo do núcleo
+        cr.arc(cx, cy, r - 0.5, math.pi * 1.12, math.pi * 1.88)
+        cr.set_source_rgba(1, 1, 1, 0.30)
         cr.set_line_width(1)
         cr.stroke()
 
         cr.set_line_cap(cairo.LINE_CAP_ROUND)
         cr.set_line_join(cairo.LINE_JOIN_ROUND)
         if self.busy:
-            cr.set_line_width(3)
+            # o anel externo vira um indicador girando
+            cr.set_line_width(2.2)
             cr.set_source_rgba(1, 1, 1, 0.95)
-            cr.arc(cx, cy, rad * 0.55, self.phase, self.phase + math.pi * 1.3)
+            cr.arc(cx, cy, r * 0.52, self.phase, self.phase + math.pi * 1.25)
+            cr.stroke()
+            cr.set_source_rgba(*top, 1)
+            cr.set_line_width(1.8)
+            cr.arc(cx, cy, R - 1.2, -self.phase * 0.7, -self.phase * 0.7 + math.pi * 0.6)
             cr.stroke()
         elif self.flash == "ok":
-            s = rad * 0.42
-            cr.set_line_width(max(2.5, rad * 0.14))
-            cr.set_source_rgba(1, 1, 1, 0.97)
-            cr.move_to(cx - s, cy + s * 0.05)
-            cr.line_to(cx - s * 0.25, cy + s * 0.7)
-            cr.line_to(cx + s, cy - s * 0.6)
+            sz = r * 0.46
+            cr.set_line_width(max(2.2, r * 0.15))
+            cr.set_source_rgba(1, 1, 1, 1)
+            cr.move_to(cx - sz, cy + sz * 0.05)
+            cr.line_to(cx - sz * 0.25, cy + sz * 0.72)
+            cr.line_to(cx + sz, cy - sz * 0.62)
             cr.stroke()
         elif self.flash == "err":
-            cr.set_line_width(max(2.5, rad * 0.15))
-            cr.set_source_rgba(1, 1, 1, 0.97)
-            cr.move_to(cx, cy - rad * 0.45)
-            cr.line_to(cx, cy + rad * 0.12)
+            cr.set_line_width(max(2.2, r * 0.16))
+            cr.set_source_rgba(1, 1, 1, 1)
+            cr.move_to(cx, cy - r * 0.48)
+            cr.line_to(cx, cy + r * 0.10)
             cr.stroke()
-            cr.arc(cx, cy + rad * 0.42, max(1.6, rad * 0.09), 0, 2 * math.pi)
+            cr.arc(cx, cy + r * 0.42, max(1.5, r * 0.10), 0, 2 * math.pi)
             cr.fill()
+
+    def _gear_pixbuf(self, px, alpha):
+        """Engrenagem do tema de ícones do sistema (Yaru: engrenagem vazada), na cor da pílula."""
+        key = (px, alpha, self.get_scale_factor())
+        if key not in self._gear_cache:
+            pb = None
+            theme = Gtk.IconTheme.get_default()
+            for name in ("emblem-system-symbolic", "preferences-system-symbolic"):
+                info = theme.lookup_icon_for_scale(name, px, self.get_scale_factor(),
+                                                   Gtk.IconLookupFlags.FORCE_SIZE)
+                if info is None:
+                    continue
+                color = Gdk.RGBA(0.91, 0.92, 0.96, alpha)
+                try:
+                    pb, _ = info.load_symbolic(color, None, None, None)
+                except GLib.Error:
+                    pb = None
+                if pb is not None:
+                    break
+            self._gear_cache[key] = pb
+        return self._gear_cache[key]
 
     def draw_gear(self, cr):
         gx, gy = self.gear_center()
         size = self.gear_size()
-        alpha = 1.0 if self.hover == "gear" else 0.78
-        if self.hover == "gear":
+        hovering = self.hover == "gear"
+        if hovering:
             cr.arc(gx, gy, size / 2 + 1, 0, 2 * math.pi)
-            cr.set_source_rgba(1, 1, 1, 0.12)
+            cr.set_source_rgba(1, 1, 1, 0.10)
             cr.fill()
 
-        outer = size * 0.40
-        inner = size * 0.30
-        hole = size * 0.13
-        teeth = 8
+        px = max(14, int(round(size * 0.72)))
+        pb = self._gear_pixbuf(px, 1.0 if hovering else 0.72)
+        if pb is not None:
+            scale = self.get_scale_factor()
+            cr.save()
+            cr.translate(gx - px / 2, gy - px / 2)
+            cr.scale(1 / scale, 1 / scale)
+            Gdk.cairo_set_source_pixbuf(cr, pb, 0, 0)
+            cr.paint()
+            cr.restore()
+            return
+
+        # reserva: engrenagem desenhada (tema sem o ícone)
+        outer, inner, hole = size * 0.38, size * 0.29, size * 0.13
         cr.new_path()
-        for i in range(teeth * 2):
-            a0 = i * math.pi / teeth
-            a1 = (i + 1) * math.pi / teeth
+        for i in range(16):
+            a0 = i * math.pi / 8
+            a1 = (i + 1) * math.pi / 8
             rad = outer if i % 2 == 0 else inner
-            cr.arc(gx, gy, rad, a0 + (0.08 if i % 2 == 0 else 0), a1 - (0.08 if i % 2 == 0 else 0))
+            trim = 0.08 if i % 2 == 0 else 0
+            cr.arc(gx, gy, rad, a0 + trim, a1 - trim)
         cr.close_path()
         cr.new_sub_path()
         cr.arc_negative(gx, gy, hole, 2 * math.pi, 0)
         cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
-        cr.set_source_rgba(0.93, 0.94, 0.97, alpha)
+        cr.set_source_rgba(0.91, 0.92, 0.96, 1.0 if hovering else 0.72)
         cr.fill()
         cr.set_fill_rule(cairo.FILL_RULE_WINDING)
 

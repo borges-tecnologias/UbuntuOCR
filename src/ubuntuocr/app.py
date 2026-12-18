@@ -137,7 +137,7 @@ class UbuntuOCRApp(Gtk.Application):
             "quit": self.quit,
         })
         self.window.apply_size(self.cfg["button_size"])
-        self.window.set_opacity(self.cfg["opacity"])
+        self.window.set_bg_opacity(self.cfg["opacity"])
         pos = self.cfg.get("position")
         if pos and len(pos) == 2:
             self.window.move(int(pos[0]), int(pos[1]))
@@ -254,7 +254,7 @@ class UbuntuOCRApp(Gtk.Application):
         if key == "history_limit":
             self.history.limit = self.cfg["history_limit"]
         if key == "opacity" and self.window:
-            self.window.set_opacity(self.cfg["opacity"])
+            self.window.set_bg_opacity(self.cfg["opacity"])
         elif key == "button_size" and self.window:
             self.window.apply_size(self.cfg["button_size"])
         elif key == "autostart":

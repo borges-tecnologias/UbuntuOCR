@@ -3,6 +3,24 @@
 Todas as mudanças relevantes do UbuntuOCR ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.3.0] - build.05 - 2026-12-18
+
+### Visual renovado
+- **Nova bolinha vermelha**, no estilo "botão de gravar": núcleo com degradê suave dentro de um anel fino. Sai o
+  visual brilhante antigo (reflexo em elipse e sombra pesada).
+  - Mouse em cima: o núcleo cresce, o anel acende e surge um halo suave.
+  - Pressionado: o núcleo encolhe.
+  - Processando: um indicador gira no núcleo e um arco percorre o anel.
+  - Sucesso: verde com ✓ e halo. Erro: âmbar com !.
+- **Engrenagem do tema do sistema** (Yaru, vazada com anel), que combina com o estilo da bolinha. Se o tema não tiver o
+  ícone, uma engrenagem desenhada é usada como reserva.
+- **A opacidade agora vale só para o fundo da pílula**: a bolinha e a engrenagem ficam sempre nítidas, sem deixar o
+  texto das janelas de trás vazar por elas. O fundo da pílula ficou um pouco mais denso.
+- Ícone do aplicativo e ícones da bandeja atualizados para o mesmo estilo anel + núcleo.
+
+### Alterado
+- Ajustes: "Opacidade" passou a se chamar "Opacidade do fundo".
+
 ## [1.2.1] - build.04 - 2026-12-18
 
 ### Corrigido
