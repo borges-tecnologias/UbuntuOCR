@@ -68,7 +68,7 @@ Depois de clicar na bolinha:
 ### Pelo pacote .deb
 
 ```bash
-sudo apt install ./dist/UbuntuOCR-build.05-linux-amd64.deb
+sudo apt install ./dist/UbuntuOCR-build.06-linux-amd64.deb
 ```
 
 O `apt` instala as dependências (Tesseract com português e inglês, GTK 3, Pillow) automaticamente.
@@ -98,7 +98,8 @@ UBUNTUOCR_HOME="$PWD/src" ./bin/ubuntuocr
 | Ícone na bandeja do sistema | Mostra o UbuntuOCR na barra superior, com menu e textos recentes |
 | Mostrar botão flutuante | Desligue para usar só a bandeja (exige a bandeja ligada) |
 | Opacidade do fundo | Transparência do fundo da pílula (30% a 100%); a bolinha e a engrenagem ficam sempre nítidas |
-| Tamanho do botão | Diâmetro da bolinha vermelha (28 a 80 px) |
+| Tamanho do botão | Tamanho do botão inteiro: pílula, bolinha e engrenagem (28 a 80 px) |
+| Tamanho da bolinha | Só a bolinha vermelha dentro do anel, de 40% a 92% (padrão 68%); a pílula mantém o tamanho |
 | Iniciar com o sistema | Abre o UbuntuOCR automaticamente ao entrar na sessão |
 | Atalho global | Grava uma combinação de teclas que inicia a captura de qualquer lugar |
 

@@ -127,7 +127,30 @@ class SettingsDialog(Gtk.Dialog):
         sz.set_value_pos(Gtk.PositionType.RIGHT)
         sz.connect("format-value", lambda _s, v: f"{int(v)} px")
         sz.connect("value-changed", lambda s: self.update("button_size", int(s.get_value())))
+        sz.set_tooltip_text("Muda o tamanho do botão inteiro (pílula, bolinha e engrenagem)")
         grid.attach(sz, 1, row, 1, 1)
+        row += 1
+
+        dot_label = label("Tamanho da bolinha")
+        dot_label.set_tooltip_text("Muda só a bolinha vermelha dentro do anel; a pílula mantém o tamanho")
+        grid.attach(dot_label, 0, row, 1, 1)
+        dot_box = Gtk.Box(spacing=6)
+        dot = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 40, 92, 1)
+        dot.set_value(round(cfg.get("dot_scale", 0.68) * 100))
+        dot.set_hexpand(True)
+        dot.set_value_pos(Gtk.PositionType.RIGHT)
+        dot.add_mark(68, Gtk.PositionType.BOTTOM, None)
+        dot.set_tooltip_text("Muda só a bolinha vermelha dentro do anel; a pílula mantém o tamanho")
+        dot.connect("format-value", lambda _s, v: f"{int(v)}%")
+        dot.connect("value-changed", lambda s: self.update("dot_scale", round(s.get_value() / 100, 2)))
+        reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic", Gtk.IconSize.BUTTON)
+        reset.set_tooltip_text("Voltar ao tamanho padrão (68%)")
+        reset.set_valign(Gtk.Align.CENTER)
+        reset.get_style_context().add_class("flat")
+        reset.connect("clicked", lambda *_: dot.set_value(68))
+        dot_box.pack_start(dot, True, True, 0)
+        dot_box.pack_start(reset, False, False, 0)
+        grid.attach(dot_box, 1, row, 1, 1)
         row += 1
 
         # --- Sistema

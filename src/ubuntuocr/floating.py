@@ -42,6 +42,7 @@ class FloatingButton(Gtk.Window):
         self._flash_timer = 0
         self._move_timer = 0
         self.opacity = 0.85
+        self.dot_scale = 0.68
         self._gear_cache = {}
 
         self.set_title("UbuntuOCR")
@@ -121,6 +122,11 @@ class FloatingButton(Gtk.Window):
     def set_bg_opacity(self, opacity):
         """Opacidade do fundo da pílula; a bolinha e a engrenagem ficam sempre nítidas."""
         self.opacity = max(0.3, min(1.0, float(opacity)))
+        self.area.queue_draw()
+
+    def set_dot_scale(self, scale):
+        """Tamanho da bolinha vermelha em relação ao anel (não muda o tamanho da pílula)."""
+        self.dot_scale = max(0.40, min(0.92, float(scale)))
         self.area.queue_draw()
 
     def gear_size(self):
@@ -318,7 +324,7 @@ class FloatingButton(Gtk.Window):
         # halo suave ao passar o mouse (ou ao mostrar o resultado)
         if hovering or self.flash:
             for i in range(9, 0, -1):
-                cr.arc(cx, cy, R * 0.72 + i * 0.9, 0, 2 * math.pi)
+                cr.arc(cx, cy, R * (self.dot_scale + 0.04) + i * 0.9, 0, 2 * math.pi)
                 cr.set_source_rgba(*bot, 0.20 * (1 - i / 10) ** 2)
                 cr.fill()
 
@@ -329,11 +335,11 @@ class FloatingButton(Gtk.Window):
         cr.stroke()
 
         # núcleo: cresce no hover, encolhe ao pressionar
-        r = R * 0.68
+        r = R * self.dot_scale
         if self.pressed == "run":
-            r = R * 0.60
+            r = R * (self.dot_scale - 0.08)
         elif hovering:
-            r = R * 0.72
+            r = R * min(0.94, self.dot_scale + 0.04)
         grad = cairo.LinearGradient(0, cy - r, 0, cy + r)
         grad.add_color_stop_rgb(0, *top)
         grad.add_color_stop_rgb(1, *bot)

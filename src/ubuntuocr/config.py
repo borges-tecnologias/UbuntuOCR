@@ -13,7 +13,8 @@ DEFAULTS = {
     "languages": ["por", "eng"],   # idiomas do Tesseract
     "selection_mode": "overlay",   # "overlay" (seleção própria) ou "gnome" (seletor nativo do GNOME)
     "opacity": 0.85,               # opacidade do botão flutuante (0.3 a 1.0)
-    "button_size": 46,             # diâmetro da bolinha vermelha em pixels
+    "button_size": 46,             # tamanho do botão inteiro (altura da pílula) em pixels
+    "dot_scale": 0.68,             # tamanho da bolinha vermelha dentro do anel (0.40 a 0.92)
     "upscale": True,               # amplia seleções pequenas para melhorar o OCR
     "keep_line_breaks": True,      # mantém quebras de linha; se False, junta em um parágrafo
     "psm": 3,                      # modo de segmentação de página do Tesseract

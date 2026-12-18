@@ -138,6 +138,7 @@ class UbuntuOCRApp(Gtk.Application):
         })
         self.window.apply_size(self.cfg["button_size"])
         self.window.set_bg_opacity(self.cfg["opacity"])
+        self.window.set_dot_scale(self.cfg.get("dot_scale", 0.68))
         pos = self.cfg.get("position")
         if pos and len(pos) == 2:
             self.window.move(int(pos[0]), int(pos[1]))
@@ -257,6 +258,8 @@ class UbuntuOCRApp(Gtk.Application):
             self.window.set_bg_opacity(self.cfg["opacity"])
         elif key == "button_size" and self.window:
             self.window.apply_size(self.cfg["button_size"])
+        elif key == "dot_scale" and self.window:
+            self.window.set_dot_scale(self.cfg["dot_scale"])
         elif key == "autostart":
             config.set_autostart(self.cfg["autostart"])
         elif key == "tray":

@@ -3,6 +3,17 @@
 Todas as mudanças relevantes do UbuntuOCR ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.4.0] - build.06 - 2026-12-18
+
+### Adicionado
+- **Ajustes › Aparência › "Tamanho da bolinha"**: muda só a bolinha vermelha dentro do anel, de 40% a 92%
+  (padrão 68%), sem alterar o tamanho da pílula. A mudança aparece ao vivo enquanto você arrasta o controle.
+  Uma marca no controle indica o padrão, e o botão ↺ volta a ele. A 92% a bolinha cobre o anel e fica cheia.
+- Os efeitos de mouse em cima, clique e halo acompanham o tamanho escolhido.
+
+### Alterado
+- "Tamanho do botão" ganhou uma dica explicando que muda o botão inteiro (pílula, bolinha e engrenagem).
+
 ## [1.3.0] - build.05 - 2026-12-18
 
 ### Visual renovado
