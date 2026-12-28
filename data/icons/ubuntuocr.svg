@@ -37,7 +37,11 @@
     <path d="M52 86 V60 a8 8 0 0 1 8 -8 H86"/>
     <path d="M170 52 H196 a8 8 0 0 1 8 8 V86"/>
     <path d="M52 170 V196 a8 8 0 0 0 8 8 H86"/>
+    <path d="M170 196 a8 8 0 0 0 8 -8 V170"/>
   </g>
+
+  <!-- brilho de vidro no topo -->
+  <ellipse cx="128" cy="52" rx="92" ry="30" fill="#ffffff" opacity="0.06"/>
 
   <!-- linhas de texto -->
   <g filter="url(#shadow)">
@@ -50,11 +54,16 @@
   <!-- feixe de leitura -->
   <rect x="44" y="131" width="168" height="4" rx="2" fill="url(#scan)"/>
 
-  <!-- bolinha vermelha: anel + núcleo -->
+  <!-- botão de captura: tile quadrado com cantos arredondados + mira -->
   <g filter="url(#shadow)">
-    <circle cx="186" cy="186" r="36" fill="#11131c"/>
-    <circle cx="186" cy="186" r="29.5" fill="none" stroke="#ff5a64" stroke-opacity="0.7" stroke-width="3.5"/>
-    <circle cx="186" cy="186" r="21" fill="url(#dot)"/>
-    <path d="M168.6 177 A 21 21 0 0 1 203.4 177" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
+    <rect x="152" y="152" width="76" height="76" rx="22" fill="#11131c"/>
+    <rect x="157" y="157" width="66" height="66" rx="19" fill="url(#dot)"/>
+    <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M171 178 V168 a4 4 0 0 1 4 -4 H185"/>
+      <path d="M195 164 H205 a4 4 0 0 1 4 4 V178"/>
+      <path d="M171 202 V212 a4 4 0 0 0 4 4 H185"/>
+      <path d="M195 216 H205 a4 4 0 0 0 -4 -4 V202"/>
+    </g>
+    <rect x="171" y="188" width="38" height="4" rx="2" fill="#ffffff"/>
   </g>
 </svg>

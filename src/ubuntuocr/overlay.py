@@ -2,6 +2,7 @@
 
 import math
 
+import cairo
 import gi
 
 gi.require_version("Gtk", "3.0")
@@ -151,7 +152,7 @@ class SelectionOverlay(Gtk.Window):
 
         rect = self.sel_rect()
         # escurece tudo, exceto a seleção
-        cr.set_source_rgba(0.02, 0.03, 0.06, 0.55)
+        cr.set_source_rgba(0.02, 0.03, 0.06, 0.60)
         cr.rectangle(0, 0, alloc.width, alloc.height)
         if rect and rect[2] > 0 and rect[3] > 0:
             cr.set_fill_rule(1)  # EVEN_ODD
@@ -160,13 +161,19 @@ class SelectionOverlay(Gtk.Window):
 
         if rect and rect[2] > 0 and rect[3] > 0:
             x, y, w, h = rect
+            # brilho suave ao redor da seleção
+            cr.set_source_rgba(*ACCENT, 0.25)
+            cr.set_line_width(7)
+            cr.rectangle(x + 0.5, y + 0.5, w, h)
+            cr.stroke()
             cr.set_source_rgba(*ACCENT, 1.0)
             cr.set_line_width(2)
             cr.rectangle(x + 0.5, y + 0.5, w, h)
             cr.stroke()
             # cantos
-            cr.set_line_width(4)
-            L = min(16, w / 3, h / 3)
+            cr.set_line_width(4.5)
+            cr.set_line_cap(cairo.LINE_CAP_ROUND)
+            L = min(18, w / 3, h / 3)
             for cx, cy, dx, dy in ((x, y, 1, 1), (x + w, y, -1, 1), (x, y + h, 1, -1), (x + w, y + h, -1, -1)):
                 cr.move_to(cx, cy + dy * L)
                 cr.line_to(cx, cy)
@@ -194,34 +201,54 @@ class SelectionOverlay(Gtk.Window):
 
     def draw_label(self, cr, text, x, y, alloc):
         cr.select_font_face("Sans", 0, 1)
-        cr.set_font_size(12)
+        cr.set_font_size(13)
         ext = cr.text_extents(text)
-        w, h = ext.width + 16, 22
+        w, h = ext.width + 20, 26
         if y + h > alloc.height:
-            y = alloc.height - h - 4
-        self.rounded(cr, x, y, w, h, 6)
-        cr.set_source_rgba(0.08, 0.09, 0.12, 0.9)
+            y = alloc.height - h - 6
+        if x + w > alloc.width:
+            x = alloc.width - w - 6
+        # sombra + pílula com borda
+        self.rounded(cr, x, y + 2, w, h, 13)
+        cr.set_source_rgba(0, 0, 0, 0.35)
         cr.fill()
-        cr.set_source_rgba(1, 1, 1, 0.95)
-        cr.move_to(x + 8, y + 15)
+        self.rounded(cr, x, y, w, h, 13)
+        cr.set_source_rgba(0.08, 0.09, 0.12, 0.92)
+        cr.fill_preserve()
+        cr.set_source_rgba(1, 1, 1, 0.22)
+        cr.set_line_width(1)
+        cr.stroke()
+        cr.set_source_rgba(1, 1, 1, 0.98)
+        cr.move_to(x + 10, y + 17)
         cr.show_text(text)
 
     def draw_hint(self, cr, alloc):
         text = "Arraste para selecionar o texto  •  Esc para cancelar"
         cr.select_font_face("Sans", 0, 1)
-        cr.set_font_size(16)
+        cr.set_font_size(15)
         ext = cr.text_extents(text)
-        w, h = ext.width + 40, 44
+        w, h = ext.width + 44, 46
         x = (alloc.width - w) / 2
         y = 48
-        self.rounded(cr, x, y, w, h, 22)
-        cr.set_source_rgba(0.08, 0.09, 0.12, 0.88)
+        self.rounded(cr, x, y + 2, w, h, 23)
+        cr.set_source_rgba(0, 0, 0, 0.35)
         cr.fill()
+        self.rounded(cr, x, y, w, h, 23)
+        cr.set_source_rgba(0.08, 0.09, 0.12, 0.90)
+        cr.fill_preserve()
+        cr.set_source_rgba(1, 1, 1, 0.20)
+        cr.set_line_width(1)
+        cr.stroke()
+        # bolinha da marca com anel
+        cr.arc(x + 23, y + h / 2, 7, 0, 2 * math.pi)
+        cr.set_source_rgba(*ACCENT, 0.55)
+        cr.set_line_width(1.5)
+        cr.stroke()
+        cr.arc(x + 23, y + h / 2, 4, 0, 2 * math.pi)
         cr.set_source_rgba(*ACCENT, 1)
-        cr.arc(x + 22, y + h / 2, 5, 0, 2 * math.pi)
         cr.fill()
-        cr.set_source_rgba(1, 1, 1, 0.95)
-        cr.move_to(x + 34, y + 28)
+        cr.set_source_rgba(1, 1, 1, 0.98)
+        cr.move_to(x + 36, y + 29)
         cr.show_text(text)
 
     @staticmethod

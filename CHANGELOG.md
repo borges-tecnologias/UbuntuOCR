@@ -3,6 +3,40 @@
 Todas as mudanças relevantes do UbuntuOCR ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.4.0] - build.07 - 2026-12-28
+
+### Botão redesenhado (adeus, bolinha)
+- O botão de captura saiu da bolinha redonda com anel e virou um **tile quadrado com cantos
+  arredondados (squircle)**: degradê vermelho, borda clara e glifo de mira (quatro cantos de
+  seleção + linha de leitura). Ao passar o mouse o tile cresce levemente e ganha halo; ao
+  pressionar, encolhe. Durante o OCR a linha de leitura sobe e desce dentro do tile. Sucesso e
+  erro continuam com ✓ / !, agora dentro do tile (verde / âmbar).
+- O contêiner deixou de ser pílula e virou retângulo com cantos arredondados (16 px), com a
+  engrenagem dentro de um tile quadrado para acompanhar o botão.
+- Ajustes › Aparência: **"Tamanho da bolinha"** virou **"Arredondamento do botão"** (40% = mais
+  quadrado, 92% = quase redondo, padrão 68%). Configs antigas com `dot_scale` são migradas.
+- Ícone do aplicativo atualizado para o mesmo tile quadrado com mira. Ícones da bandeja mantidos
+  (aí a bolinha é só um indicador de estado, em 24 px).
+
+### Visual renovado (Ubuntu 26.04)
+- **Pílula flutuante**: degradê vertical de vidro, filete claro no topo, sombra suave sob a pílula
+  e sob a bolinha, brilho pontual no núcleo e anel de foco na engrenagem ao passar o mouse.
+- **Seleção de área**: contorno com brilho suave, cantos maiores e arredondados, rótulo de tamanho
+  em pílula com borda e sombra, dica inicial com anel ao redor da bolinha da marca.
+- **Tema do aplicativo** (`theme.py`): acento vermelho da marca em botões principais, interruptores,
+  caixas de seleção, foco de campos, controles deslizantes e hover do histórico, sem trocar o tema
+  do sistema. Campos e molduras com cantos arredondados.
+- **Ajustes**: cabeçalho com ícone e subtítulo, títulos de seção com marcador vermelho e marcas
+  de padrão nos controles de opacidade (85%) e tamanho do botão (46 px).
+- **Histórico**: contador de textos no subtítulo da barra, ícone por origem (tela, arquivo,
+  área de transferência, arrastar e soltar) e estado vazio com ícone.
+- **Revisão de texto**: contagem em pílula na barra de título e ícone no botão "Copiar em linha única".
+- Ícones do aplicativo e da bandeja: quarto canto de seleção e brilho de vidro no ícone principal.
+
+### Corrigido
+- O ajuste "Tamanho da bolinha" de quem já usava a build.06 agora é aproveitado como "Arredondamento do botão"
+  (antes a migração era descartada ao carregar as configurações).
+
 ## [1.4.0] - build.06 - 2026-12-18
 
 ### Adicionado

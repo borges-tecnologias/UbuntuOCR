@@ -39,6 +39,20 @@ class SettingsDialog(Gtk.Dialog):
         box.set_spacing(6)
         box.set_border_width(16)
 
+        # cabeçalho: ícone + título + subtítulo
+        head = Gtk.Box(spacing=12, margin_bottom=4)
+        head.pack_start(Gtk.Image.new_from_icon_name("ubuntuocr", Gtk.IconSize.DIALOG),
+                        False, False, 0)
+        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        name = Gtk.Label(xalign=0)
+        name.set_markup("<b>UbuntuOCR</b>")
+        sub = Gtk.Label(label="Personalize captura, OCR e aparência", xalign=0)
+        sub.get_style_context().add_class("dim-label")
+        titles.pack_start(name, False, False, 0)
+        titles.pack_start(sub, False, False, 0)
+        head.pack_start(titles, False, False, 0)
+        box.add(head)
+
         grid = Gtk.Grid(column_spacing=16, row_spacing=12)
         box.add(grid)
         row = 0
@@ -51,7 +65,8 @@ class SettingsDialog(Gtk.Dialog):
         def section(text):
             nonlocal row
             l = Gtk.Label(xalign=0)
-            l.set_markup(f"<b>{text}</b>")
+            l.get_style_context().add_class("section-title")
+            l.set_markup(f'<span foreground="#e11d2e">●</span> {text}')
             l.set_margin_top(6 if row else 0)
             grid.attach(l, 0, row, 2, 1)
             row += 1
@@ -113,6 +128,7 @@ class SettingsDialog(Gtk.Dialog):
                               "Desligue para usar só o ícone da bandeja (exige a bandeja ligada)")
         grid.attach(label("Opacidade do fundo"), 0, row, 1, 1)
         op = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.3, 1.0, 0.05)
+        op.add_mark(0.85, Gtk.PositionType.BOTTOM, None)
         op.set_value(cfg["opacity"])
         op.set_hexpand(True)
         op.set_value_pos(Gtk.PositionType.RIGHT)
@@ -123,28 +139,29 @@ class SettingsDialog(Gtk.Dialog):
 
         grid.attach(label("Tamanho do botão"), 0, row, 1, 1)
         sz = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 28, 80, 2)
+        sz.add_mark(46, Gtk.PositionType.BOTTOM, None)
         sz.set_value(cfg["button_size"])
         sz.set_value_pos(Gtk.PositionType.RIGHT)
         sz.connect("format-value", lambda _s, v: f"{int(v)} px")
         sz.connect("value-changed", lambda s: self.update("button_size", int(s.get_value())))
-        sz.set_tooltip_text("Muda o tamanho do botão inteiro (pílula, bolinha e engrenagem)")
+        sz.set_tooltip_text("Muda o tamanho do botão inteiro (botão de captura e engrenagem)")
         grid.attach(sz, 1, row, 1, 1)
         row += 1
 
-        dot_label = label("Tamanho da bolinha")
-        dot_label.set_tooltip_text("Muda só a bolinha vermelha dentro do anel; a pílula mantém o tamanho")
+        dot_label = label("Arredondamento do botão")
+        dot_label.set_tooltip_text("40% = botão mais quadrado; 92% = quase redondo. O tamanho não muda")
         grid.attach(dot_label, 0, row, 1, 1)
         dot_box = Gtk.Box(spacing=6)
         dot = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 40, 92, 1)
-        dot.set_value(round(cfg.get("dot_scale", 0.68) * 100))
+        dot.set_value(round(cfg.get("corner_scale", cfg.get("dot_scale", 0.68)) * 100))
         dot.set_hexpand(True)
         dot.set_value_pos(Gtk.PositionType.RIGHT)
         dot.add_mark(68, Gtk.PositionType.BOTTOM, None)
-        dot.set_tooltip_text("Muda só a bolinha vermelha dentro do anel; a pílula mantém o tamanho")
+        dot.set_tooltip_text("40% = botão mais quadrado; 92% = quase redondo. O tamanho não muda")
         dot.connect("format-value", lambda _s, v: f"{int(v)}%")
-        dot.connect("value-changed", lambda s: self.update("dot_scale", round(s.get_value() / 100, 2)))
+        dot.connect("value-changed", lambda s: self.update("corner_scale", round(s.get_value() / 100, 2)))
         reset = Gtk.Button.new_from_icon_name("edit-undo-symbolic", Gtk.IconSize.BUTTON)
-        reset.set_tooltip_text("Voltar ao tamanho padrão (68%)")
+        reset.set_tooltip_text("Voltar ao arredondamento padrão (68%)")
         reset.set_valign(Gtk.Align.CENTER)
         reset.get_style_context().add_class("flat")
         reset.connect("clicked", lambda *_: dot.set_value(68))
@@ -177,9 +194,9 @@ class SettingsDialog(Gtk.Dialog):
             self.sc_clear.set_sensitive(False)
 
         tip = Gtk.Label(xalign=0, wrap=True, max_width_chars=52)
-        tip.set_markup("<small>Dicas: arraste a pílula para movê-la • clique direito abre o menu • "
-                       "clique do meio na bolinha copia o último texto • solte uma imagem na "
-                       "pílula para ler o texto dela.</small>")
+        tip.set_markup("<small>Dicas: arraste o botão para movê-lo • clique direito abre o menu • "
+                       "clique do meio no botão de captura copia o último texto • solte uma imagem "
+                       "no botão para ler o texto dela.</small>")
         tip.get_style_context().add_class("dim-label")
         tip.set_margin_top(10)
         box.add(tip)

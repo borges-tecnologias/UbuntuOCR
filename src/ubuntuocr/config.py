@@ -13,8 +13,8 @@ DEFAULTS = {
     "languages": ["por", "eng"],   # idiomas do Tesseract
     "selection_mode": "overlay",   # "overlay" (seleção própria) ou "gnome" (seletor nativo do GNOME)
     "opacity": 0.85,               # opacidade do botão flutuante (0.3 a 1.0)
-    "button_size": 46,             # tamanho do botão inteiro (altura da pílula) em pixels
-    "dot_scale": 0.68,             # tamanho da bolinha vermelha dentro do anel (0.40 a 0.92)
+    "button_size": 46,             # tamanho do botão inteiro (lado do tile de captura) em pixels
+    "corner_scale": 0.68,          # arredondamento dos cantos do botão: 0.40 quadrado, 0.92 quase redondo
     "upscale": True,               # amplia seleções pequenas para melhorar o OCR
     "keep_line_breaks": True,      # mantém quebras de linha; se False, junta em um parágrafo
     "psm": 3,                      # modo de segmentação de página do Tesseract
@@ -35,6 +35,7 @@ def load():
         with open(CONFIG_FILE, encoding="utf-8") as f:
             data = json.load(f)
         if isinstance(data, dict):
+            data.setdefault("corner_scale", data.get("dot_scale", DEFAULTS["corner_scale"]))  # migra build.06
             cfg.update({k: v for k, v in data.items() if k in DEFAULTS})
     except (OSError, ValueError):
         pass

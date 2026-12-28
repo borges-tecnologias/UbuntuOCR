@@ -5,7 +5,7 @@
 <h1 align="center">UbuntuOCR</h1>
 
 <p align="center">
-  Um botão flutuante para Ubuntu: clique na <b>bolinha vermelha</b>, selecione uma área da tela com texto,
+  Um botão flutuante para Ubuntu: clique no <b>botão vermelho</b>, selecione uma área da tela com texto,
   e o texto vai direto para a área de transferência.
 </p>
 
@@ -13,18 +13,18 @@
 
 ## Como funciona
 
-O UbuntuOCR fica na tela como uma pequena pílula translúcida, sempre por cima das outras janelas:
+O UbuntuOCR fica na tela como um botão translúcido com cantos arredondados, sempre por cima das outras janelas:
 
 | Elemento | Ação |
 |---|---|
-| 🔴 **Bolinha vermelha** (anel + núcleo) | Executar: congela a tela para você selecionar a área com texto |
+| 🔴 **Botão de captura** (tile quadrado com mira) | Executar: congela a tela para você selecionar a área com texto |
 | ⚙️ **Engrenagem** | Abre os Ajustes |
-| Clique do meio na bolinha | Copia o último texto de novo |
-| Arrastar a pílula | Move o botão (a posição fica salva) |
-| Soltar uma imagem na pílula | Reconhece o texto da imagem |
+| Clique do meio no botão de captura | Copia o último texto de novo |
+| Arrastar o botão | Move o botão (a posição fica salva) |
+| Soltar uma imagem no botão | Reconhece o texto da imagem |
 | Clique direito | Menu: capturar da tela, ler imagem da área de transferência, abrir imagem, histórico, ajustes, sair |
 
-A bolinha fica **verde com ✓** quando o texto é copiado e **laranja com !** quando algo dá errado.
+O botão de captura fica **verde com ✓** quando o texto é copiado e **laranja com !** quando algo dá errado.
 
 ### Bandeja do sistema
 
@@ -33,18 +33,18 @@ Clique no ícone para abrir o menu:
 
 - Capturar texto da tela · Ler imagem da área de transferência · Abrir imagem…
 - Copiar último texto de novo · **Recentes** (os 5 últimos textos, um clique copia) · Histórico…
-- Mostrar botão flutuante (liga/desliga a pílula) · Ajustes · Sobre · Sair
+- Mostrar botão flutuante (liga/desliga o botão) · Ajustes · Sobre · Sair
 
 O **clique do meio** no ícone inicia uma captura. O ícone também mostra o estado: anel enquanto reconhece,
 bolinha verde no sucesso e laranja no erro.
 
-Prefere uma tela limpa? Desmarque *Mostrar botão flutuante* e use só a bandeja. Para trazer a pílula de volta,
+Prefere uma tela limpa? Desmarque *Mostrar botão flutuante* e use só a bandeja. Para trazer o botão de volta,
 use o menu da bandeja ou abra o UbuntuOCR de novo pelo menu de aplicativos.
 
 > A bandeja usa a extensão **Ubuntu AppIndicators**, que já vem ativa no Ubuntu. Em outras distribuições com GNOME,
 > instale `gnome-shell-extension-appindicator`.
 
-Depois de clicar na bolinha:
+Depois de clicar no botão de captura:
 
 1. A tela escurece e aparece uma mira.
 2. Arraste um retângulo sobre o texto (imagem, PDF, vídeo, site, qualquer coisa na tela).
@@ -57,7 +57,7 @@ Depois de clicar na bolinha:
 
 - **Imagem na área de transferência:** copie uma imagem (um print, uma imagem do navegador ou um arquivo de imagem no
   gerenciador de arquivos) e use menu › *Ler imagem da área de transferência*.
-- **Arquivos:** menu › *Abrir imagem…*, arraste o arquivo para a pílula, ou clique com o botão direito no arquivo e
+- **Arquivos:** menu › *Abrir imagem…*, arraste o arquivo para o botão, ou clique com o botão direito no arquivo e
   escolha *Abrir com › UbuntuOCR*.
 - **Histórico:** menu › *Histórico…* mostra os últimos textos, com busca. Clique em um item para copiá-lo de novo.
 - **Revisão:** ligue *Revisar texto antes de copiar* nos Ajustes para editar o texto numa janela.
@@ -68,7 +68,7 @@ Depois de clicar na bolinha:
 ### Pelo pacote .deb
 
 ```bash
-sudo apt install ./dist/UbuntuOCR-build.06-linux-amd64.deb
+sudo apt install ./dist/UbuntuOCR-build.07-linux-amd64.deb
 ```
 
 O `apt` instala as dependências (Tesseract com português e inglês, GTK 3, Pillow) automaticamente.
@@ -97,9 +97,9 @@ UBUNTUOCR_HOME="$PWD/src" ./bin/ubuntuocr
 | Guardar histórico | Mantém os últimos 50 textos (`~/.local/share/ubuntuocr/history.json`) |
 | Ícone na bandeja do sistema | Mostra o UbuntuOCR na barra superior, com menu e textos recentes |
 | Mostrar botão flutuante | Desligue para usar só a bandeja (exige a bandeja ligada) |
-| Opacidade do fundo | Transparência do fundo da pílula (30% a 100%); a bolinha e a engrenagem ficam sempre nítidas |
-| Tamanho do botão | Tamanho do botão inteiro: pílula, bolinha e engrenagem (28 a 80 px) |
-| Tamanho da bolinha | Só a bolinha vermelha dentro do anel, de 40% a 92% (padrão 68%); a pílula mantém o tamanho |
+| Opacidade do fundo | Transparência do fundo do botão (30% a 100%); o botão de captura e a engrenagem ficam sempre nítidos |
+| Tamanho do botão | Tamanho do botão inteiro: botão de captura e engrenagem (28 a 80 px) |
+| Arredondamento do botão | Cantos do botão de captura: 40% = mais quadrado, 92% = quase redondo (padrão 68%); o tamanho não muda |
 | Iniciar com o sistema | Abre o UbuntuOCR automaticamente ao entrar na sessão |
 | Atalho global | Grava uma combinação de teclas que inicia a captura de qualquer lugar |
 
@@ -134,7 +134,7 @@ ubuntuocr --version
 
 ## Detalhes técnicos
 
-- **Interface:** Python 3 + GTK 3. A pílula e a bolinha são desenhadas com Cairo; a engrenagem vem do tema de ícones do sistema.
+- **Interface:** Python 3 + GTK 3. O botão de captura (tile quadrado) é desenhado com Cairo; a engrenagem vem do tema de ícones do sistema.
 - **Sempre no topo no Wayland:** o GNOME no Wayland não deixa apps nativos ficarem por cima das outras janelas,
   então o UbuntuOCR roda via XWayland (`GDK_BACKEND=x11`), onde isso é permitido.
 - **Captura:** `org.freedesktop.portal.Screenshot` (xdg-desktop-portal), que funciona em Wayland e X11.
@@ -151,7 +151,7 @@ UbuntuOCR/
 ├── bin/ubuntuocr              # launcher
 ├── src/ubuntuocr/
 │   ├── app.py                 # aplicativo, fluxo de captura → OCR → clipboard
-│   ├── floating.py            # pílula flutuante (bolinha vermelha + engrenagem)
+│   ├── floating.py            # botão flutuante (tile de captura + engrenagem)
 │   ├── overlay.py             # seleção de área em tela cheia
 │   ├── capture.py             # captura via xdg-desktop-portal
 │   ├── ocr.py                 # pré-processamento + Tesseract

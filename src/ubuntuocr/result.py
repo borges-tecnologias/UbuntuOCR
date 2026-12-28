@@ -25,7 +25,7 @@ class ResultWindow(Gtk.Window):
 
         header = Gtk.HeaderBar(title="Texto reconhecido", show_close_button=True)
         self.status = Gtk.Label()
-        self.status.get_style_context().add_class("dim-label")
+        self.status.get_style_context().add_class("status-pill")
         header.pack_start(self.status)
         self.set_titlebar(header)
 
@@ -41,7 +41,8 @@ class ResultWindow(Gtk.Window):
         box.pack_start(frame, True, True, 0)
 
         buttons = Gtk.Box(spacing=8)
-        one = Gtk.Button(label="Copiar em linha única")
+        one = Gtk.Button(label="Copiar em linha única", image=Gtk.Image.new_from_icon_name(
+            "edit-copy-symbolic", Gtk.IconSize.BUTTON))
         one.set_tooltip_text("Remove as quebras de linha e hifenizações")
         one.connect("clicked", lambda *_: self.copy(single_line(self.get_text())))
         close = Gtk.Button(label="Fechar")

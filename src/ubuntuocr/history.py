@@ -81,7 +81,8 @@ class HistoryWindow(Gtk.Window):
         self.set_keep_above(True)
         self.set_position(Gtk.WindowPosition.CENTER)
 
-        header = Gtk.HeaderBar(title="Histórico", show_close_button=True)
+        self.header = Gtk.HeaderBar(title="Histórico", show_close_button=True)
+        header = self.header
         header.set_subtitle("Clique em um item para copiar de novo")
         clear = Gtk.Button.new_from_icon_name("user-trash-symbolic", Gtk.IconSize.BUTTON)
         clear.set_tooltip_text("Limpar histórico")
@@ -112,10 +113,15 @@ class HistoryWindow(Gtk.Window):
         self.show_all()
 
     def _placeholder(self):
-        l = Gtk.Label(label="Nenhum texto no histórico ainda.", margin=24)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin=32)
+        icon = Gtk.Image.new_from_icon_name("text-x-generic-symbolic", Gtk.IconSize.DIALOG)
+        icon.set_opacity(0.45)
+        box.pack_start(icon, False, False, 0)
+        l = Gtk.Label(label="Nenhum texto no histórico ainda.")
         l.get_style_context().add_class("dim-label")
-        l.show()
-        return l
+        box.pack_start(l, False, False, 0)
+        box.show_all()
+        return box
 
     def on_key(self, _w, event):
         if event.keyval == Gdk.KEY_Escape:
@@ -133,11 +139,28 @@ class HistoryWindow(Gtk.Window):
         for item in self.history.items:
             self.listbox.add(self._row(item))
         self.listbox.show_all()
+        n = len(self.history.items)
+        self.header.set_subtitle(
+            f"{n} texto{'s' if n != 1 else ''} • clique em um item para copiar de novo")
+
+    _SOURCE_ICONS = {
+        "tela": "display-symbolic",
+        "arquivo": "document-open-symbolic",
+        "área de transferência": "edit-paste-symbolic",
+        "arrastar e soltar": "folder-drag-into-symbolic",
+    }
 
     def _row(self, item):
         row = Gtk.ListBoxRow()
         row.item = item
+        row.get_style_context().add_class("history-row")
         hbox = Gtk.Box(spacing=10, margin=10)
+        icon = Gtk.Image.new_from_icon_name(
+            self._SOURCE_ICONS.get(item.get("source", "tela"), "text-x-generic-symbolic"),
+            Gtk.IconSize.BUTTON)
+        icon.set_tooltip_text(item.get("source", "tela"))
+        icon.set_valign(Gtk.Align.START)
+        hbox.pack_start(icon, False, False, 0)
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         text = item["text"]
         preview = text if len(text) < 400 else text[:400] + "…"

@@ -1,4 +1,4 @@
-"""Janela flutuante translúcida com a bolinha vermelha (Executar) e a engrenagem (Ajustes)."""
+"""Janela flutuante translúcida com o botão de captura (tile quadrado) e a engrenagem (Ajustes)."""
 
 import math
 
@@ -9,12 +9,12 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
-PAD = 7
-GAP = 8
+PAD = 8
+GAP = 10
 FLASH_MS = 1300
 
-# Bolinha estilo "botão de gravar": anel fino + núcleo com degradê vertical.
-# cada estado: (cor do topo do núcleo, cor da base do núcleo)
+# Botão de captura: tile quadrado com cantos arredondados (squircle) e degradê vertical.
+# cada estado: (cor do topo, cor da base)
 COLORS = {
     "idle":  ((1.00, 0.353, 0.392), (0.882, 0.114, 0.180)),   # #ff5a64 -> #e11d2e
     "hover": ((1.00, 0.420, 0.455), (0.937, 0.165, 0.227)),   # #ff6b74 -> #ef2a3a
@@ -42,7 +42,7 @@ class FloatingButton(Gtk.Window):
         self._flash_timer = 0
         self._move_timer = 0
         self.opacity = 0.85
-        self.dot_scale = 0.68
+        self.corner_scale = 0.68   # 0.40 = mais quadrado, 0.92 = quase redondo
         self._gear_cache = {}
 
         self.set_title("UbuntuOCR")
@@ -120,14 +120,31 @@ class FloatingButton(Gtk.Window):
         self.area.queue_draw()
 
     def set_bg_opacity(self, opacity):
-        """Opacidade do fundo da pílula; a bolinha e a engrenagem ficam sempre nítidas."""
+        """Opacidade do fundo do contêiner; o botão de captura e a engrenagem ficam sempre nítidos."""
         self.opacity = max(0.3, min(1.0, float(opacity)))
         self.area.queue_draw()
 
-    def set_dot_scale(self, scale):
-        """Tamanho da bolinha vermelha em relação ao anel (não muda o tamanho da pílula)."""
-        self.dot_scale = max(0.40, min(0.92, float(scale)))
+    def set_corner_scale(self, scale):
+        """Arredondamento dos cantos do botão de captura (não muda o tamanho da janela)."""
+        self.corner_scale = max(0.40, min(0.92, float(scale)))
         self.area.queue_draw()
+
+    # alias do nome antigo (configs/builds anteriores)
+    set_dot_scale = set_corner_scale
+
+    def corner_radius(self, side):
+        """Raio dos cantos: 12% do lado (quadrado) a 46% (quase círculo)."""
+        t = (self.corner_scale - 0.40) / 0.52
+        return side * (0.12 + 0.34 * max(0.0, min(1.0, t)))
+
+    def run_rect(self):
+        """(x, y, lado) do tile de captura."""
+        return PAD, PAD, self.size
+
+    def gear_rect(self):
+        """(x, y, lado) do tile da engrenagem."""
+        g = self.gear_size()
+        return PAD + self.size + GAP, PAD + (self.size - g) / 2, g
 
     def gear_size(self):
         return max(20, int(self.size * 0.62))
@@ -136,15 +153,18 @@ class FloatingButton(Gtk.Window):
         return PAD + self.size / 2, PAD + self.size / 2
 
     def gear_center(self):
-        g = self.gear_size()
-        return PAD + self.size + GAP + g / 2, PAD + self.size / 2
+        x, y, g = self.gear_rect()
+        return x + g / 2, y + g / 2
+
+    @staticmethod
+    def _in_rect(x, y, rect):
+        rx, ry, side = rect
+        return rx <= x <= rx + side and ry <= y <= ry + side
 
     def hit(self, x, y):
-        cx, cy = self.run_center()
-        if math.hypot(x - cx, y - cy) <= self.size / 2:
+        if self._in_rect(x, y, self.run_rect()):
             return "run"
-        gx, gy = self.gear_center()
-        if math.hypot(x - gx, y - gy) <= self.gear_size() / 2 + 2:
+        if self._in_rect(x, y, self.gear_rect()):
             return "gear"
         return None
 
@@ -290,17 +310,38 @@ class FloatingButton(Gtk.Window):
         cr.paint()
         cr.set_operator(cairo.OPERATOR_OVER)
 
-        # "pílula" de vidro escuro
-        self.rounded(cr, 0.5, 0.5, w - 1, h - 1, h / 2)
-        cr.set_source_rgba(0.075, 0.082, 0.11, 0.90 * self.opacity)
+        # contêiner: retângulo com cantos arredondados (não mais pílula)
+        radius = min(16.0, h / 2 - 1)
+        # sombra suave sob o contêiner (simulada com a mesma forma deslocada)
+        self.rounded(cr, 0.5, 2.5, w - 1, h - 1, radius)
+        cr.set_source_rgba(0, 0, 0, 0.28 * self.opacity)
+        cr.fill()
+
+        # vidro escuro: degradê vertical + brilho de vidro no topo
+        grad = cairo.LinearGradient(0, 0, 0, h)
+        grad.add_color_stop_rgba(0, 0.13, 0.14, 0.19, 0.92 * self.opacity)
+        grad.add_color_stop_rgba(0.45, 0.075, 0.082, 0.11, 0.90 * self.opacity)
+        grad.add_color_stop_rgba(1, 0.04, 0.045, 0.07, 0.90 * self.opacity)
+        self.rounded(cr, 0.5, 0.5, w - 1, h - 1, radius)
+        cr.set_source(grad)
         cr.fill_preserve()
         if self.drop_hover:
             cr.set_source_rgba(0.35, 0.65, 1.0, 0.9)
             cr.set_line_width(2)
         else:
-            cr.set_source_rgba(1, 1, 1, 0.14)
+            cr.set_source_rgba(1, 1, 1, 0.16)
             cr.set_line_width(1)
         cr.stroke()
+        # filete claro na borda superior
+        cr.set_source_rgba(1, 1, 1, 0.22 * self.opacity)
+        cr.set_line_width(1)
+        cr.move_to(radius, 1.5)
+        cr.line_to(w - radius, 1.5)
+        cr.stroke()
+        if self.drop_hover:
+            self.rounded(cr, 0.5, 0.5, w - 1, h - 1, radius)
+            cr.set_source_rgba(0.35, 0.65, 1.0, 0.10)
+            cr.fill()
 
         # botões: só ficam translúcidos com opacidade bem baixa
         cr.push_group()
@@ -310,8 +351,8 @@ class FloatingButton(Gtk.Window):
         cr.paint_with_alpha(min(1.0, self.opacity + 0.3))
 
     def draw_run(self, cr):
+        x0, y0, side = self.run_rect()
         cx, cy = self.run_center()
-        R = self.size / 2
         if self.flash:
             state = self.flash
         elif self.hover == "run" and not self.pressed:
@@ -321,68 +362,99 @@ class FloatingButton(Gtk.Window):
         top, bot = COLORS[state]
         hovering = self.hover == "run" and not self.pressed and not self.busy
 
-        # halo suave ao passar o mouse (ou ao mostrar o resultado)
+        # encolhe ao pressionar / cresce levemente no hover
+        shrink = 2.0 if self.pressed == "run" else (-1.5 if hovering else 0.0)
+        x, y, s = x0 + shrink, y0 + shrink, side - shrink * 2
+        rad = self.corner_radius(s)
+
+        # halo suave ao redor do tile (hover ou resultado)
         if hovering or self.flash:
-            for i in range(9, 0, -1):
-                cr.arc(cx, cy, R * (self.dot_scale + 0.04) + i * 0.9, 0, 2 * math.pi)
-                cr.set_source_rgba(*bot, 0.20 * (1 - i / 10) ** 2)
+            for grow, alpha in ((6, 0.07), (4, 0.10), (2, 0.14)):
+                self.rounded(cr, x - grow, y - grow, s + grow * 2, s + grow * 2, rad + grow)
+                cr.set_source_rgba(*bot, alpha)
                 cr.fill()
 
-        # anel externo fino
-        cr.arc(cx, cy, R - 1.2, 0, 2 * math.pi)
-        cr.set_source_rgba(*top, 0.92 if (hovering or self.flash) else 0.58)
-        cr.set_line_width(1.6)
-        cr.stroke()
+        # sombra sob o tile
+        self.rounded(cr, x, y + 2, s, s, rad)
+        cr.set_source_rgba(0, 0, 0, 0.32)
+        cr.fill()
 
-        # núcleo: cresce no hover, encolhe ao pressionar
-        r = R * self.dot_scale
-        if self.pressed == "run":
-            r = R * (self.dot_scale - 0.08)
-        elif hovering:
-            r = R * min(0.94, self.dot_scale + 0.04)
-        grad = cairo.LinearGradient(0, cy - r, 0, cy + r)
+        # tile: degradê vertical + borda clara
+        grad = cairo.LinearGradient(0, y, 0, y + s)
         grad.add_color_stop_rgb(0, *top)
         grad.add_color_stop_rgb(1, *bot)
-        cr.arc(cx, cy, r, 0, 2 * math.pi)
+        self.rounded(cr, x, y, s, s, rad)
         cr.set_source(grad)
-        cr.fill()
-        # filete de luz no topo do núcleo
-        cr.arc(cx, cy, r - 0.5, math.pi * 1.12, math.pi * 1.88)
-        cr.set_source_rgba(1, 1, 1, 0.30)
+        cr.fill_preserve()
+        cr.set_source_rgba(1, 1, 1, 0.38 if hovering else 0.20)
+        cr.set_line_width(1.2)
+        cr.stroke()
+        # filete de luz na borda superior
+        cr.set_source_rgba(1, 1, 1, 0.35)
         cr.set_line_width(1)
+        cr.move_to(x + rad, y + 2)
+        cr.line_to(x + s - rad, y + 2)
         cr.stroke()
 
         cr.set_line_cap(cairo.LINE_CAP_ROUND)
         cr.set_line_join(cairo.LINE_JOIN_ROUND)
+        cr.set_source_rgba(1, 1, 1, 0.95)
         if self.busy:
-            # o anel externo vira um indicador girando
-            cr.set_line_width(2.2)
-            cr.set_source_rgba(1, 1, 1, 0.95)
-            cr.arc(cx, cy, r * 0.52, self.phase, self.phase + math.pi * 1.25)
-            cr.stroke()
-            cr.set_source_rgba(*top, 1)
-            cr.set_line_width(1.8)
-            cr.arc(cx, cy, R - 1.2, -self.phase * 0.7, -self.phase * 0.7 + math.pi * 0.6)
-            cr.stroke()
+            # linha de leitura subindo e descendo dentro do tile
+            scan_y = cy + math.sin(self.phase * 2.2) * s * 0.27
+            self._draw_scan_line(cr, x, y, s, scan_y, glow=True)
+            self._draw_corners(cr, x, y, s, alpha=0.95)
         elif self.flash == "ok":
-            sz = r * 0.46
-            cr.set_line_width(max(2.2, r * 0.15))
-            cr.set_source_rgba(1, 1, 1, 1)
-            cr.move_to(cx - sz, cy + sz * 0.05)
-            cr.line_to(cx - sz * 0.25, cy + sz * 0.72)
-            cr.line_to(cx + sz, cy - sz * 0.62)
+            sz = s * 0.26
+            cr.set_line_width(max(2.4, s * 0.09))
+            cr.move_to(cx - sz * 0.8, cy + sz * 0.1)
+            cr.line_to(cx - sz * 0.2, cy + sz * 0.75)
+            cr.line_to(cx + sz, cy - sz * 0.7)
             cr.stroke()
         elif self.flash == "err":
-            cr.set_line_width(max(2.2, r * 0.16))
-            cr.set_source_rgba(1, 1, 1, 1)
-            cr.move_to(cx, cy - r * 0.48)
-            cr.line_to(cx, cy + r * 0.10)
+            cr.set_line_width(max(2.4, s * 0.10))
+            cr.move_to(cx, cy - s * 0.26)
+            cr.line_to(cx, cy + s * 0.08)
             cr.stroke()
-            cr.arc(cx, cy + r * 0.42, max(1.5, r * 0.10), 0, 2 * math.pi)
+            cr.arc(cx, cy + s * 0.24, max(1.6, s * 0.055), 0, 2 * math.pi)
             cr.fill()
+        else:
+            # glifo: mira de seleção + linha de leitura central
+            self._draw_corners(cr, x, y, s, alpha=0.95)
+            self._draw_scan_line(cr, x, y, s, cy)
+
+    def _draw_corners(self, cr, x, y, s, alpha=1.0):
+        """Quatro cantos de mira dentro do tile (como na tela de seleção)."""
+        inset = s * 0.20
+        L = s * 0.17
+        cr.set_source_rgba(1, 1, 1, alpha)
+        cr.set_line_width(max(2.0, s * 0.055))
+        for sx, sy in ((x + inset, y + inset), (x + s - inset, y + inset),
+                       (x + inset, y + s - inset), (x + s - inset, y + s - inset)):
+            dx = 1 if sx < x + s / 2 else -1
+            dy = 1 if sy < y + s / 2 else -1
+            cr.move_to(sx + dx * L, sy)
+            cr.line_to(sx, sy)
+            cr.line_to(sx, sy + dy * L)
+        cr.stroke()
+
+    def _draw_scan_line(self, cr, x, y, s, scan_y, glow=False):
+        """Linha de leitura horizontal, do canto esquerdo ao direito da mira."""
+        x1, x2 = x + s * 0.22, x + s * 0.78
+        if glow:
+            cr.set_source_rgba(1, 1, 1, 0.30)
+            cr.set_line_width(max(4.0, s * 0.12))
+            cr.move_to(x1, scan_y)
+            cr.line_to(x2, scan_y)
+            cr.stroke()
+        cr.set_source_rgba(1, 1, 1, 0.95)
+        cr.set_line_width(max(2.0, s * 0.055))
+        cr.move_to(x1, scan_y)
+        cr.line_to(x2, scan_y)
+        cr.stroke()
 
     def _gear_pixbuf(self, px, alpha):
-        """Engrenagem do tema de ícones do sistema (Yaru: engrenagem vazada), na cor da pílula."""
+        """Engrenagem do tema de ícones do sistema (Yaru: engrenagem vazada), na cor do contêiner."""
         key = (px, alpha, self.get_scale_factor())
         if key not in self._gear_cache:
             pb = None
@@ -406,10 +478,15 @@ class FloatingButton(Gtk.Window):
         gx, gy = self.gear_center()
         size = self.gear_size()
         hovering = self.hover == "gear"
+        # tile quadrado para acompanhar o botão de captura
+        tx, ty, ts = self.gear_rect()
+        self.rounded(cr, tx, ty, ts, ts, max(8.0, ts * 0.28))
+        cr.set_source_rgba(1, 1, 1, 0.13 if hovering else 0.06)
+        cr.fill_preserve()
         if hovering:
-            cr.arc(gx, gy, size / 2 + 1, 0, 2 * math.pi)
-            cr.set_source_rgba(1, 1, 1, 0.10)
-            cr.fill()
+            cr.set_source_rgba(1, 1, 1, 0.24)
+            cr.set_line_width(1)
+            cr.stroke()
 
         px = max(14, int(round(size * 0.72)))
         pb = self._gear_pixbuf(px, 1.0 if hovering else 0.72)

@@ -32,6 +32,7 @@ from .overlay import SelectionOverlay  # noqa: E402
 from .result import ResultWindow  # noqa: E402
 from .settings import SettingsDialog  # noqa: E402
 from . import tray as traymod  # noqa: E402
+from . import theme  # noqa: E402
 
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".tif", ".tiff", ".pnm", ".ppm")
 
@@ -73,6 +74,7 @@ class UbuntuOCRApp(Gtk.Application):
     # ------------------------------------------------------------------ lifecycle
     def do_startup(self):
         Gtk.Application.do_startup(self)
+        theme.apply_theme()
         for sig in (2, 15):  # SIGINT, SIGTERM: encerra de forma limpa
             GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, lambda *_: self.quit() or False)
         Gtk.Window.set_default_icon_name("ubuntuocr")
@@ -138,7 +140,8 @@ class UbuntuOCRApp(Gtk.Application):
         })
         self.window.apply_size(self.cfg["button_size"])
         self.window.set_bg_opacity(self.cfg["opacity"])
-        self.window.set_dot_scale(self.cfg.get("dot_scale", 0.68))
+        # configs antigas tinham "dot_scale": mesmo valor, nova semântica (cantos)
+        self.window.set_corner_scale(self.cfg.get("corner_scale", self.cfg.get("dot_scale", 0.68)))
         pos = self.cfg.get("position")
         if pos and len(pos) == 2:
             self.window.move(int(pos[0]), int(pos[1]))
@@ -258,8 +261,8 @@ class UbuntuOCRApp(Gtk.Application):
             self.window.set_bg_opacity(self.cfg["opacity"])
         elif key == "button_size" and self.window:
             self.window.apply_size(self.cfg["button_size"])
-        elif key == "dot_scale" and self.window:
-            self.window.set_dot_scale(self.cfg["dot_scale"])
+        elif key == "corner_scale" and self.window:
+            self.window.set_corner_scale(self.cfg["corner_scale"])
         elif key == "autostart":
             config.set_autostart(self.cfg["autostart"])
         elif key == "tray":
