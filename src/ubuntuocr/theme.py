@@ -18,9 +18,12 @@ _CSS = """
 /* Títulos de seção (Ajustes) */
 .section-title {
   font-weight: bold;
-  color: @accent;
+  font-size: 0.82em;
+  letter-spacing: 1px;
+  opacity: 0.62;
   padding-bottom: 2px;
 }
+.section-sep { opacity: 0.5; }
 
 /* Ação principal em vermelho, em vez do azul padrão */
 button.suggested-action {
@@ -39,7 +42,6 @@ switch:checked {
   background: @accent;
   border-color: @accent_dark;
 }
-checkbutton:checked label, checkbutton:checked { color: @accent; }
 
 /* Campos e busca: cantos arredondados e foco vermelho */
 entry, searchentry {

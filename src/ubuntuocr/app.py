@@ -2,6 +2,7 @@
 
 import io
 import os
+import subprocess
 import sys
 import threading
 
@@ -33,6 +34,7 @@ from .result import ResultWindow  # noqa: E402
 from .settings import SettingsDialog  # noqa: E402
 from . import tray as traymod  # noqa: E402
 from . import theme  # noqa: E402
+from . import update  # noqa: E402
 
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".tif", ".tiff", ".pnm", ".ppm")
 
@@ -152,6 +154,7 @@ class UbuntuOCRApp(Gtk.Application):
         if not self._held:
             self.hold()  # continua rodando mesmo só com o ícone na bandeja
             self._held = True
+            threading.Thread(target=self._startup_update_check, daemon=True).start()
         if self.floating_visible():
             self.window.show_all()
 
@@ -565,6 +568,40 @@ class UbuntuOCRApp(Gtk.Application):
         if self.window and self.floating_visible():
             self.window.show_all()
             self.window.set_keep_above(True)
+
+    # ------------------------------------------------------------------ atualização
+    def _startup_update_check(self):
+        try:
+            info = update.published_version()
+        except Exception as e:  # noqa: BLE001  (sem rede: só registra)
+            print(f"[UbuntuOCR] Verificação de atualização falhou: {e}", file=sys.stderr)
+            return
+        if update.is_newer(info["tag"]) and info["tag"] != self.cfg.get("update_notified"):
+            GLib.idle_add(self._announce_update, info)
+
+    def _announce_update(self, info):
+        self.cfg["update_notified"] = info["tag"]  # avisa uma vez por versão
+        config.save(self.cfg)
+        title = f"Nova versão do UbuntuOCR: {update.label(info['tag'])}"
+        body = update.message(info["tag"]) + " Abra Ajustes › Atualização para atualizar."
+        print(f"[UbuntuOCR] {title}. {body}", file=sys.stderr)
+        if Notify is None:
+            return False
+        try:
+            self._update_note = Notify.Notification.new(title, body, "ubuntuocr")
+            self._update_note.set_hint("desktop-entry", GLib.Variant("s", "ubuntuocr"))
+            self._update_note.add_action("open", "Abrir Ajustes", lambda *_: self.open_settings())
+            self._update_note.set_timeout(Notify.EXPIRES_NEVER)
+            self._update_note.show()
+        except GLib.Error:
+            pass
+        return False
+
+    def restart(self):
+        """Reabre o UbuntuOCR (depois de atualizar): nova instância após esta encerrar."""
+        subprocess.Popen(["sh", "-c", "sleep 1; exec ubuntuocr"], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.quit()
 
     # ------------------------------------------------------------------ feedback
     def notify(self, title, body, error=False):

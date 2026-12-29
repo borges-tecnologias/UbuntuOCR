@@ -4,7 +4,7 @@ Section: utils
 Priority: optional
 Architecture: @ARCH@
 Installed-Size: @SIZE@
-Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, python3-cairo, gir1.2-gtk-3.0, gir1.2-gdkpixbuf-2.0, python3-pil, tesseract-ocr, tesseract-ocr-por, tesseract-ocr-eng, xdg-desktop-portal, librsvg2-common, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1
+Depends: python3 (>= 3.10), pkexec, python3-gi, python3-gi-cairo, python3-cairo, gir1.2-gtk-3.0, gir1.2-gdkpixbuf-2.0, python3-pil, tesseract-ocr, tesseract-ocr-por, tesseract-ocr-eng, xdg-desktop-portal, librsvg2-common, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1
 Recommends: gir1.2-notify-0.7, gnome-shell-extension-appindicator, xdg-desktop-portal-gnome | xdg-desktop-portal-gtk
 Maintainer: UbuntuOCR <noreply@ubuntuocr.local>
 Homepage: https://github.com/tesseract-ocr/tesseract

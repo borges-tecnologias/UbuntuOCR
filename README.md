@@ -68,7 +68,7 @@ Depois de clicar no botão de captura:
 ### Pelo pacote .deb
 
 ```bash
-sudo apt install ./dist/UbuntuOCR-build.07-linux-amd64.deb
+sudo apt install ./dist/UbuntuOCR-build.08-linux-amd64.deb
 ```
 
 O `apt` instala as dependências (Tesseract com português e inglês, GTK 3, Pillow) automaticamente.
@@ -176,6 +176,15 @@ UbuntuOCR/
 # 2. faça as mudanças, suba BUILD/__version__ em src/ubuntuocr/__init__.py e atualize o CHANGELOG.md
 ./build-deb.sh    # 3. gera dist/UbuntuOCR-build.NN-linux-amd64.deb
 ```
+
+## Atualizações
+
+Ao abrir, o UbuntuOCR consulta a última Release do GitHub e avisa por notificação quando há versão nova
+(uma vez por versão). Em **Ajustes › Atualização**, *Verificar atualizações* mostra a versão instalada e a do
+GitHub, e *Atualizar* baixa o `.deb`, confere o SHA-256 informado pelo GitHub, instala e reabre o app.
+
+Para publicar uma versão: crie uma Release com a tag `vX.Y.Z-build.NN` (ex.: `v1.4.0-build.08`) e anexe o
+`UbuntuOCR-build.NN-linux-amd64.deb`. Sem a Release, ninguém é avisado.
 
 ## Solução de problemas
 

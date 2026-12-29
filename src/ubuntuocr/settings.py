@@ -4,9 +4,11 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gdk, Gtk  # noqa: E402
+import threading
 
-from . import ocr, shortcut
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+
+from . import ocr, shortcut, update
 
 LANG_NAMES = {
     "por": "Português", "eng": "Inglês", "spa": "Espanhol", "fra": "Francês",
@@ -28,6 +30,8 @@ class SettingsDialog(Gtk.Dialog):
         super().__init__(title="Ajustes do UbuntuOCR", application=parent_app)
         self.cfg = cfg
         self.on_apply = on_apply
+        self.app = parent_app
+        self.update_info = None
         self.set_default_size(440, -1)
         self.set_keep_above(True)
         self.set_position(Gtk.WindowPosition.CENTER)
@@ -64,10 +68,13 @@ class SettingsDialog(Gtk.Dialog):
 
         def section(text):
             nonlocal row
-            l = Gtk.Label(xalign=0)
+            if row:
+                sep = Gtk.Separator(margin_top=6)
+                sep.get_style_context().add_class("section-sep")
+                grid.attach(sep, 0, row, 2, 1)
+                row += 1
+            l = Gtk.Label(label=text.upper(), xalign=0)
             l.get_style_context().add_class("section-title")
-            l.set_markup(f'<span foreground="#e11d2e">●</span> {text}')
-            l.set_margin_top(6 if row else 0)
             grid.attach(l, 0, row, 2, 1)
             row += 1
 
@@ -193,6 +200,27 @@ class SettingsDialog(Gtk.Dialog):
             self.sc_button.set_label("Indisponível fora do GNOME")
             self.sc_clear.set_sensitive(False)
 
+        # --- Atualização
+        section("Atualização")
+        grid.attach(label("Versão instalada"), 0, row, 1, 1)
+        grid.attach(Gtk.Label(label=update.label(update.INSTALLED_TAG), xalign=0), 1, row, 1, 1)
+        row += 1
+        upd_box = Gtk.Box(spacing=6)
+        self.check_btn = Gtk.Button(label="Verificar atualizações")
+        self.check_btn.connect("clicked", lambda *_: self.check_updates())
+        self.update_btn = Gtk.Button(label="Atualizar")
+        self.update_btn.get_style_context().add_class("suggested-action")
+        self.update_btn.set_no_show_all(True)
+        self.update_btn.connect("clicked", lambda *_: self.install_update())
+        upd_box.pack_start(self.check_btn, False, False, 0)
+        upd_box.pack_start(self.update_btn, False, False, 0)
+        grid.attach(upd_box, 1, row, 1, 1)
+        row += 1
+        self.update_status = Gtk.Label(xalign=0, wrap=True, max_width_chars=40)
+        self.update_status.get_style_context().add_class("dim-label")
+        grid.attach(self.update_status, 1, row, 1, 1)
+        row += 1
+
         tip = Gtk.Label(xalign=0, wrap=True, max_width_chars=52)
         tip.set_markup("<small>Dicas: arraste o botão para movê-lo • clique direito abre o menu • "
                        "clique do meio no botão de captura copia o último texto • solte uma imagem "
@@ -201,6 +229,50 @@ class SettingsDialog(Gtk.Dialog):
         tip.set_margin_top(10)
         box.add(tip)
         self.show_all()
+
+    # ------------------------------------------------------------------ atualização
+    def _bg(self, work, done):
+        def run():
+            try:
+                result, error = work(), None
+            except Exception as e:  # noqa: BLE001
+                result, error = None, str(e) or e.__class__.__name__
+            GLib.idle_add(done, result, error)
+        threading.Thread(target=run, daemon=True).start()
+
+    def check_updates(self):
+        self.check_btn.set_sensitive(False)
+        self.update_btn.hide()
+        self.update_status.set_text("Consultando o GitHub…")
+        self._bg(update.published_version, self._checked)
+
+    def _checked(self, info, error):
+        self.check_btn.set_sensitive(True)
+        if error:
+            self.update_status.set_text(f"Não foi possível consultar o GitHub: {error}")
+            return False
+        self.update_info = info
+        self.update_status.set_text(update.message(info["tag"]))
+        # o botão só aparece com versão mais nova E instalador .deb com SHA-256
+        if update.is_newer(info["tag"]) and info["url"]:
+            self.update_btn.show()
+        return False
+
+    def install_update(self):
+        self.update_btn.set_sensitive(False)
+        self.check_btn.set_sensitive(False)
+        self.update_status.set_text(f"Baixando {update.label(self.update_info['tag'])} e conferindo…")
+        self._bg(lambda: update.download_and_install(self.update_info), self._installed)
+
+    def _installed(self, _result, error):
+        if error:
+            self.update_status.set_text(error)
+            self.update_btn.set_sensitive(True)
+            self.check_btn.set_sensitive(True)
+            return False
+        self.update_status.set_text("Atualizado. Reabrindo o UbuntuOCR…")
+        GLib.timeout_add(800, lambda: self.app.restart() and False)
+        return False
 
     def switch_row(self, grid, row, label, text, key, tooltip=None):
         lbl = label(text)

@@ -3,6 +3,21 @@
 Todas as mudanças relevantes do UbuntuOCR ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.4.0] - build.08 - 2026-12-29
+
+### Adicionado
+- **Ajustes › Atualização**: mostra a versão instalada e tem o botão **Verificar atualizações**, que consulta a
+  última Release de `borges-tecnologias/UbuntuOCR` e responde "Você está na versão X, a mesma versão que está no
+  GitHub" ou "Você está na versão X e no GitHub está a versão Y".
+- Botão **Atualizar**: aparece só quando há versão mais nova com instalador `.deb` e SHA-256 calculado pelo GitHub.
+  Baixa, confere o SHA-256, instala (pede a senha de administrador) e reabre o UbuntuOCR sozinho.
+- **Aviso ao abrir**: o app verifica sozinho e mostra uma notificação quando há versão nova, uma vez por versão,
+  com o botão "Abrir Ajustes".
+
+### Alterado
+- Ajustes mais sóbrios: títulos de seção em cinza, maiúsculas pequenas e separadores, sem textos em vermelho
+  (inclusive os idiomas marcados).
+
 ## [1.4.0] - build.07 - 2026-12-28
 
 ### Botão redesenhado (adeus, bolinha)

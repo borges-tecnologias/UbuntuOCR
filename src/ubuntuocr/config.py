@@ -22,6 +22,7 @@ DEFAULTS = {
     "show_result": False,          # abre janela para revisar/editar o texto após o OCR
     "history": True,               # guarda os textos reconhecidos no histórico
     "history_limit": 50,           # quantidade máxima de itens no histórico
+    "update_notified": "",         # última versão nova já avisada ao abrir (uma vez por versão)
     "autostart": False,            # inicia com a sessão
     "tray": True,                  # ícone na bandeja do sistema
     "show_floating": True,         # mostra o botão flutuante (pode ficar só na bandeja)
